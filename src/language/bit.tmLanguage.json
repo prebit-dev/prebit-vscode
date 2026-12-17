@@ -1,0 +1,89 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "bit",
+  "scopeName": "source.bit",
+  "comment": "TextMate grammar for `.bit` — VS Code needs its own; Monaco's Monarch tokenizer (new-frontend's bitLanguage.ts) doesn't transfer. Mirrors that file's rule set (mustache delimiters, block keywords, comments, opaque <style>/<schema>/<script>) so both editors color the same way, though this is cosmetic only — real diagnostics come from the Language Server, not this file, same principle bitLanguage.ts's own header states.",
+  "patterns": [
+    { "include": "#blockComment" },
+    { "include": "#lineComment" },
+    { "include": "#htmlComment" },
+    { "include": "#styleBlock" },
+    { "include": "#schemaBlock" },
+    { "include": "#scriptBlock" },
+    { "include": "#tripleMustache" },
+    { "include": "#doubleMustache" },
+    { "include": "#tag" }
+  ],
+  "repository": {
+    "blockComment": {
+      "begin": "\\{\\{!--",
+      "end": "--\\}\\}",
+      "name": "comment.block.bit"
+    },
+    "lineComment": {
+      "begin": "\\{\\{!",
+      "end": "\\}\\}",
+      "name": "comment.line.bit"
+    },
+    "htmlComment": {
+      "begin": "<!--",
+      "end": "-->",
+      "name": "comment.block.html.bit"
+    },
+    "styleBlock": {
+      "begin": "(<style\\b[^>]*>)",
+      "end": "(</style>)",
+      "beginCaptures": { "1": { "name": "entity.name.tag.bit" } },
+      "endCaptures": { "1": { "name": "entity.name.tag.bit" } },
+      "name": "source.css.embedded.bit"
+    },
+    "schemaBlock": {
+      "begin": "(<schema\\b[^>]*>)",
+      "end": "(</schema>)",
+      "beginCaptures": { "1": { "name": "entity.name.tag.bit" } },
+      "endCaptures": { "1": { "name": "entity.name.tag.bit" } },
+      "name": "source.json.embedded.bit"
+    },
+    "scriptBlock": {
+      "begin": "(<script\\b[^>]*>)",
+      "end": "(</script>)",
+      "beginCaptures": { "1": { "name": "entity.name.tag.bit" } },
+      "endCaptures": { "1": { "name": "entity.name.tag.bit" } },
+      "name": "source.js.embedded.bit"
+    },
+    "tripleMustache": {
+      "begin": "\\{\\{\\{",
+      "end": "\\}\\}\\}",
+      "beginCaptures": { "0": { "name": "punctuation.definition.mustache.bit" } },
+      "endCaptures": { "0": { "name": "punctuation.definition.mustache.bit" } },
+      "patterns": [{ "include": "#expression" }]
+    },
+    "doubleMustache": {
+      "begin": "\\{\\{[#/]?",
+      "end": "\\}\\}",
+      "beginCaptures": { "0": { "name": "punctuation.definition.mustache.bit" } },
+      "endCaptures": { "0": { "name": "punctuation.definition.mustache.bit" } },
+      "patterns": [{ "include": "#expression" }]
+    },
+    "expression": {
+      "patterns": [
+        { "match": "\\b(if|each|blocks)\\b", "name": "keyword.control.bit" },
+        { "match": "\\belse\\b", "name": "keyword.control.bit" },
+        { "match": "\\b(true|false|null)\\b", "name": "constant.language.bit" },
+        {
+          "match": "\\b(formatCurrency|pluralize|truncate|date|upper|lower|default|eq|ne|gt|gte|lt|lte|and|or|not)\\b",
+          "name": "support.function.bit"
+        },
+        { "match": "\"([^\"\\\\]|\\\\.)*\"", "name": "string.quoted.double.bit" },
+        { "match": "'([^'\\\\]|\\\\.)*'", "name": "string.quoted.single.bit" },
+        { "match": "-?\\d+(\\.\\d+)?", "name": "constant.numeric.bit" },
+        { "match": "[A-Za-z_]\\w*", "name": "variable.other.bit" },
+        { "match": "[.\\[\\]()]", "name": "punctuation.bit" }
+      ]
+    },
+    "tag": {
+      "match": "</?[a-zA-Z][\\w-]*",
+      "name": "entity.name.tag.bit"
+    }
+  }
+}

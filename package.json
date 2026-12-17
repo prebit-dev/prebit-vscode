@@ -1,0 +1,62 @@
+{
+  "name": "prebit-bit",
+  "displayName": "Prebit .bit",
+  "description": "Language support for `.bit` (Prebit's Liquid-alternative theme template language) — syntax highlighting, hover, go-to-definition, completion, diagnostics, via a real Language Server (spawns `prebit theme lsp`).",
+  "version": "0.1.0",
+  "license": "MIT",
+  "publisher": "prebit",
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "repository": { "type": "git", "url": "https://github.com/prebit-dev/prebit-vscode.git" },
+  "homepage": "https://docs.prebit.in/docs/theme-cli",
+  "bugs": { "url": "https://github.com/prebit-dev/prebit-vscode/issues" },
+  "keywords": ["prebit", "bit", "theme", "language", "templates"],
+  "icon": "icon.png",
+  "galleryBanner": { "color": "#ffffff", "theme": "light" },
+  "activationEvents": [
+    "onLanguage:bit",
+    "workspaceContains:theme/theme.bit"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "bit",
+        "extensions": [
+          ".bit"
+        ],
+        "aliases": [
+          "Bit",
+          "bit"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "bit",
+        "scopeName": "source.bit",
+        "path": "./src/language/bit.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "node scripts/build.mjs",
+    "watch": "tsc -w -p ./",
+    "typecheck": "tsc --noEmit",
+    "vscode:prepublish": "npm run typecheck && npm run compile"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^10.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5"
+  }
+}

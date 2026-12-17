@@ -1,0 +1,8 @@
+node_modules/**
+scripts/**
+src/**/*.ts
+out/**/*.map
+tsconfig.json
+package-lock.json
+.gitignore
+.vscodeignore
