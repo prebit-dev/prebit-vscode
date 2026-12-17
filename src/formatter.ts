@@ -1,4 +1,5 @@
-// Format schema JSON without changing markup, CSS, scripts, or JSON values.
+import { formatTemplateMarkup } from "./templateFormatter";
+
 // A schema is a top-level block; examples inside other blocks are left alone.
 export interface FormatOptions {
   insertSpaces: boolean;
@@ -158,12 +159,13 @@ function prettyJson(source: string, unit: string, eol: string, base: string): st
   return result;
 }
 
-/** Formats the schema only; all other bytes, including existing line endings, remain unchanged. */
+/** Formats markup indentation and schema JSON without rewriting text or raw blocks. */
 export function formatBit(source: string, options: FormatOptions): string {
-  const bounds = schemaBounds(source);
-  if (!bounds) return source;
   const unit = options.insertSpaces ? " ".repeat(Math.max(1, Math.min(16, options.tabSize))) : "\t";
-  const body = prettyJson(source.slice(bounds.start, bounds.end), unit, options.eol, bounds.indent);
-  if (body === null) return source;
-  return source.slice(0, bounds.start) + options.eol + bounds.indent + body + options.eol + bounds.indent + source.slice(bounds.end);
+  const markup = formatTemplateMarkup(source, unit);
+  const bounds = schemaBounds(markup);
+  if (!bounds) return markup;
+  const body = prettyJson(markup.slice(bounds.start, bounds.end), unit, options.eol, bounds.indent);
+  if (body === null) return markup;
+  return markup.slice(0, bounds.start) + options.eol + bounds.indent + body + options.eol + bounds.indent + markup.slice(bounds.end);
 }

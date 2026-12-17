@@ -4,7 +4,7 @@
 
 ### Added
 
-- Format Document pretty-prints valid section schema JSON using the editor's indentation settings, without needing the CLI. Template markup, styles and scripts are left unchanged.
+- Format Document reindents template markup and `.bit` blocks, and pretty-prints valid section schema JSON using the editor's indentation settings, without needing the CLI. Text and embedded styles and scripts remain intact.
 
 ## [0.1.0] — 2026-12-17
 

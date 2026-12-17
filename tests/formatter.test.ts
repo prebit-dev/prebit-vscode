@@ -38,6 +38,40 @@ describe(".bit schema formatter", () => {
 
   test("ignores schema examples in nested templates and scripts inside templates", () => {
     const source = '<template>\n<template>inner</template>\n<schema>{"inside":true}</schema>\n<script>const t = "</template>";</script>\n</template>\n<schema>{"real":true}</schema>';
-    expect(formatBit(source, spaces)).toBe(source.replace('<schema>{"real":true}</schema>', '<schema>\n{\n  "real": true\n}\n</schema>'));
+    const formatted = formatBit(source, spaces);
+    expect(formatted).toContain('<schema>{"inside":true}</schema>');
+    expect(formatted).toContain('<script>const t = "</template>";</script>');
+    expect(formatted).toContain('<schema>\n{\n  "real": true\n}\n</schema>');
+    expect(formatBit(formatted, spaces)).toBe(formatted);
+  });
+});
+
+describe(".bit template indentation", () => {
+  test("indents nested tags, sections, inverted blocks, else and void tags", () => {
+    const source = '<template>\n<section class="{{#if on}}yes{{else}}no{{/if}}">\n{{#if product}}\n<div>\n<img src="{{ product.image }}">\n<p>  Keep   text  </p>\n</div>\n{{else}}\n{{^empty}}\n<br>\n{{/empty}}\n{{/if}}\n</section>\n</template>\n';
+    const formatted = formatBit(source, spaces);
+    expect(formatted).toBe('<template>\n  <section class="{{#if on}}yes{{else}}no{{/if}}">\n    {{#if product}}\n      <div>\n        <img src="{{ product.image }}">\n        <p>  Keep   text  </p>\n      </div>\n    {{else}}\n      {{^empty}}\n        <br>\n      {{/empty}}\n    {{/if}}\n  </section>\n</template>\n');
+    expect(formatBit(formatted, spaces)).toBe(formatted);
+  });
+
+  test("leaves preformatted content, scripts, styles, comments and attribute continuations intact", () => {
+    const source = '<template>\n<div\n class="multi"\n data-value="x > y">\n<!-- a\n comment -->\n<pre>\n  keep\n     spacing\n</pre>\n<script>\n  const value = `  unchanged`;\n</script>\n<style>\n.a { color: red; }\n</style>\n<p>Text</p>\n</div>\n</template>';
+    const formatted = formatBit(source, spaces);
+    expect(formatted).toContain('  <div\n class="multi"\n data-value="x > y">');
+    expect(formatted).toContain('<!-- a\n comment -->\n<pre>\n  keep\n     spacing\n</pre>');
+    expect(formatted).toContain('<script>\n  const value = `  unchanged`;\n</script>\n<style>\n.a { color: red; }\n</style>');
+    expect(formatted).toContain('    <p>Text</p>');
+    expect(formatBit(formatted, spaces)).toBe(formatted);
+  });
+
+  test("uses tabs and preserves CRLF and text-only lines", () => {
+    const source = '<template>\r\n<div>\r\n  Meaningful   text\r\n<span>x</span>\r\n</div>\r\n</template>\r\n';
+    expect(formatBit(source, { insertSpaces: false, tabSize: 4, eol: "\r\n" })).toBe('<template>\r\n\t<div>\r\n  Meaningful   text\r\n\t\t<span>x</span>\r\n\t</div>\r\n</template>\r\n');
+  });
+
+  test("leaves unsafe or malformed markup unchanged", () => {
+    for (const source of ['<template>\n<div>\n</span>\n</template>', '<template>\n<div>\n</template>', '<template>\n<div>\n</div>\n</template>\n<style>div { white-space: pre-wrap; }</style>']) {
+      expect(formatBit(source, spaces)).toBe(source);
+    }
   });
 });
