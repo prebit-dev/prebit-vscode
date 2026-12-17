@@ -4,6 +4,7 @@ import { spawn } from "child_process";
 import { accessSync, constants } from "fs";
 import { delimiter, join } from "path";
 import { LanguageClient, LanguageClientOptions, ServerOptions, TransportKind } from "vscode-languageclient/node";
+import { formatBit } from "./formatter";
 
 let client: LanguageClient | undefined;
 
@@ -19,7 +20,18 @@ function findCli(): string | undefined {
   return undefined;
 }
 
-export function activate(_context: vscode.ExtensionContext): void {
+export function activate(context: vscode.ExtensionContext): void {
+  context.subscriptions.push(vscode.languages.registerDocumentFormattingEditProvider("bit", {
+    provideDocumentFormattingEdits(document, options) {
+      const before = document.getText();
+      const after = formatBit(before, {
+        insertSpaces: options.insertSpaces,
+        tabSize: options.tabSize,
+        eol: document.eol === vscode.EndOfLine.CRLF ? "\r\n" : "\n",
+      });
+      return before === after ? [] : [vscode.TextEdit.replace(new vscode.Range(document.positionAt(0), document.positionAt(before.length)), after)];
+    },
+  }));
   const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   if (!workspaceRoot) return;
   const cli = findCli();

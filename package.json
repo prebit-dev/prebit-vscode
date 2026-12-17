@@ -1,8 +1,8 @@
 {
   "name": "prebit-bit",
   "displayName": "Prebit .bit",
-  "description": "Language support for `.bit` (Prebit's Liquid-alternative theme template language) — syntax highlighting, hover, go-to-definition, completion, diagnostics, via a real Language Server (spawns `prebit theme lsp`).",
-  "version": "0.1.0",
+  "description": "Language support for Prebit .bit themes: syntax highlighting, schema formatting, and language server diagnostics and navigation.",
+  "version": "0.1.1",
   "license": "MIT",
   "publisher": "prebit",
   "engines": {
@@ -47,6 +47,7 @@
   "scripts": {
     "compile": "node scripts/build.mjs",
     "watch": "tsc -w -p ./",
+    "test": "bun test",
     "typecheck": "tsc --noEmit",
     "vscode:prepublish": "npm run typecheck && npm run compile"
   },

@@ -1,5 +1,6 @@
 node_modules/**
 scripts/**
+tests/**
 src/**/*.ts
 out/**/*.map
 tsconfig.json
